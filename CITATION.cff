@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Ten-Frontier Pure-Kernel Formalization Sweep for Erdős Problem #142 (F1, F3, F4, F5, F7, F8, F9, F10, F11, F12)"
+message: "If you use this Lean 4.36.0 formalization, oracle, or white paper, please cite it using the metadata below."
+type: software
+version: "1.0.0"
+date-released: "2026-12-22"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/erdos-142-ten-frontiers-sweep"
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+    website: "https://0thernes.art"
+keywords:
+  - "Erdos Problem 142"
+  - "Szemeredi theorem"
+  - "Lean 4"
+  - "formal verification"
+  - "Kelley-Meka"
+  - "Gowers norms"
+  - "Rankin bounds"
+  - "Paley graphs"
+  - "partition rank"
+  - "Shannon capacity"

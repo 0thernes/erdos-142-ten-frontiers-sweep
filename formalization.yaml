@@ -1,0 +1,28 @@
+schema_version: "1.2"
+id: erdos-142-ten-frontiers-sweep
+title: "Ten-Frontier Pure-Kernel Formalization Sweep for Erdős Problem #142 (F1, F3, F4, F5, F7, F8, F9, F10, F11, F12)"
+author:
+  name: Alexander Stephen Donahue
+  orcid: 0009-0006-8168-9648
+  affiliation: "Independent Researcher, Spokane, WA, USA"
+  email: 0_0@0thernes.art
+  url: https://0thernes.art
+  github: https://github.com/0thernes
+license: Apache-2.0
+lean:
+  toolchain: leanprover/lean4:v4.36.0
+  mathlib: false
+  auto_implicit: false
+  warning_as_error: true
+  root_targets:
+    - TenFrontiers
+    - VerifyAxioms
+    - Solution
+  allowed_axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  leanchecker_fresh: true
+epistemic_status:
+  erdos_142_open: true
+  scope: "Machine-checked structural theorems, exact finite extremals, infinite families, and barrier certificates across 10 battlespace frontiers (F1, F3, F4, F5, F7, F8, F9, F10, F11, F12); Erdős Problem #142 itself remains OPEN."

@@ -1,0 +1,622 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds\do\_\do\-\do\/\do\.}
+\makeatother
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\prank}{\operatorname{prank}}
+\newcommand{\srank}{\operatorname{srank}}
+\newcommand{\Heis}{\operatorname{Heis}_3}
+\newcommand{\Dih}{\operatorname{Dih}}
+\newcommand{\AG}{\operatorname{AG}}
+
+\title[Ten-Frontier Pure-Kernel Sweep for Erd\H{o}s Problem \#142]{%
+A Ten-Frontier Zero-Mathlib Lean 4 Formalization Sweep Across the
+Erd\H{o}s Problem \#142 Battlespace ($F_1, F_3, F_4, F_5, F_7, F_8, F_9, F_{10}, F_{11}, F_{12}$)}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Repository: \url{https://github.com/0thernes/erdos-142-ten-frontiers-sweep}.
+All formalized theorems are machine-checked in zero-Mathlib Lean~4.36.0 with
+\texttt{autoImplicit = false}, \texttt{warningAsError = true}, zero \texttt{sorry},
+zero \code{native_decide}, and verified by \texttt{leanchecker --fresh}.}
+
+\subjclass[2020]{Primary 11B25, 11B30, 05D10; Secondary 05C69, 05E16, 68V15, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Szemer\'edi's theorem, Kelley--Meka method, Gowers norms,
+Rankin bounds, Paley graphs, affine plane caps, partition rank, non-abelian arithmetic
+progressions, Maker--Breaker games, Shannon capacity, Lean~4 formal verification}
+
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Erd\H{o}s Problem \#142 asks for an asymptotic formula for $r_k(N)$, the maximum size of a
+$k$-term arithmetic-progression-free subset of $\{1,\dots,N\}$, and in particular whether
+$r_k(N) = o(N/\log N)$ for all $k \ge 3$ (the conjectured Erd\H{o}s--Tur\'an divergence
+threshold $\sum_{a \in A} 1/a = \infty$). Erd\H{o}s Problem \#142 remains \textbf{OPEN}.
+In this paper we present a unified, self-contained, zero-Mathlib Lean~4.36.0 formalization
+(\code{0thernes/erdos-142-ten-frontiers-sweep}) establishing machine-checked structural
+theorems, exact finite extremals, unconditional infinite families, and formal barrier
+certificates across ten distinct battlespace frontiers ($F_1, F_3, F_4, F_5, F_7, F_8, F_9,
+F_{10}, F_{11}, F_{12}$). Highlights include:
+(i)~all-odd-$N$ $3$-AP-free additive-energy excess and an all-$p \ge 2$ separable-convexity
+$dM^2$ Behrend curvature lock ($F_1$);
+(ii)~pure-integer $4$-AP Generalized von Neumann $U^3$ control ($\gcd(N,6)=1$), exact Green~\#13
+quadric skew on $\F_5^2$, $\le 2dR$ quadratic regularization, and exact nilpotency class~$3$
+of $\mathrm{UT}_4(\Z)$ ($F_3, F_4$);
+(iii)~pure-kernel zero-float Tier-7 Rankin records across all $64$ lengths $k \in [65,128]$
+($C_k < 29.603 < 56$, and $C_{128} < 26.812 < 56$), extending the machine-certified horizon
+to $126$ consecutive lengths $k = 3,\dots,128$ ($F_5$);
+(iv)~exact $2\mathrm{D}$ corners $c_2(\Z/7\Z) = 22$, exact affine-plane extremals
+$r_3(\F_5^2) = 6$ and $r_5(\F_5^2) = 16$, and $16$ consecutive Paley--S\'ark\"ozy exact
+closures $269 \le p \le 433$ via a proved-sound balanced-\texttt{BoolTree} greedy-peeling
+clique refuter ($F_7$);
+(v)~complete classification of cyclic $3$-AP ILP strict binary optimality (all $n \ge 3$
+except $\{3,4,5,6,10\}$, identifying the sporadic $n=10$ anomaly) and $k=4$ non-binary
+refutations at $n \in \{11,12\}$ ($F_8$);
+(vi)~the first zero-Mathlib proof of Naslund's all-order ($k \ge 2$) partition-rank diagonal
+theorem together with unbounded order-$4$ separation $\prank_4(T_m)=1$ versus
+$\srank_4(T_m) \ge m$ ($F_9$);
+(vii)~unconditional dihedral doubling $r_3^{\mathrm{prog}}(\Dih(A)) = 2\,r_3(A)$, an
+all-odd-prime anisotropic section $r_3^{\mathrm{prog}}(\Heis(\F_p)) \ge p^2$ yielding
+$25 \le r_3^{\mathrm{prog}}(\Heis(\F_5)) \le 30$, and complete exact $(r_3^{\mathrm{prog}},
+r_3^{\mathrm{eq}})$ determinations for all $19$ non-abelian groups of order $12 \le |G| \le 24$ ($F_{10}$);
+and (viii)~exact $3$-AP saturation $s_3(13..17)$ plus witnesses through $N=28$, Erd\H{o}s~\#160
+records $h(45) \le 6$ and $h(60) \le 7$, exact Maker--Breaker dual thresholds
+$M_{\mathrm{MF}}(3) = 5$ and $M_{\mathrm{BF}}(3) = 10$, an unconditional all-$j \ge 1$
+$D=4$ Shannon capacity infinite family for $C_{16j+1}$, and seven new $D=8$ odd-cycle
+Shannon capacity records ($C_{21}, C_{25}, C_{41}, C_{45}, C_{53}, C_{57}, C_{61}$) ($F_{11}, F_{12}$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Epistemic Scope}
+
+Erd\H{o}s Problem \#142~\cite{ErdosTuran1936,BloomErdosProblems} asks for an asymptotic formula
+for $r_k(N)$, the maximum cardinality of a subset $A \subseteq \{1,\dots,N\}$ containing no
+nontrivial $k$-term arithmetic progression ($k$-AP), and specifically whether
+$r_k(N) = o(N/\log N)$ for every $k \ge 3$---a bound that would resolve the Erd\H{o}s--Tur\'an
+conjecture on progressions in sets of divergent reciprocal sum. While Kelley and
+Meka~\cite{KelleyMeka2023} achieved the breakthrough $r_3(N) \le N \exp(-c (\log N)^{1/12})$
+(refined to exponent $1/9$ by Bloom and Sisask~\cite{BloomSisask2023}), and Leng, Sah, and
+Sawhney~\cite{LengSahSawhney2024} established quasipolynomial bounds for all $k \ge 5$ of the
+form $r_k(N) \le N \exp(-(\log\log N)^{c_k})$, the gap between the Behrend--Rankin lower
+bounds~\cite{Behrend1946,Rankin1961} and upper bounds remains wide for every $k \ge 3$.
+
+\begin{remark}[Honest Epistemic Boundary]
+\textbf{Erd\H{o}s Problem \#142 remains OPEN.} No result in this paper proves or disproves
+$r_k(N) = o(N/\log N)$ for any $k \ge 3$. Every result claimed herein is an explicitly scoped
+machine-checked theorem in zero-Mathlib Lean~4.36.0, categorized cleanly into:
+(a)~universal or infinite-family algebraic/analytic theorems,
+(b)~exact universal determinations over finite groups, affine planes, or games, and
+(c)~certified constructive lower/upper witness bounds.
+\end{remark}
+
+All twelve Lean~4.36.0 modules in \texttt{TenFrontiers} compile with zero external dependencies
+(no Mathlib), \texttt{autoImplicit = false}, \texttt{warningAsError = true}, zero \texttt{sorry},
+zero \texttt{admit}, zero \code{native_decide}, axioms strictly within
+\texttt{[propext, Classical.choice, Quot.sound]}, independent verification by
+\texttt{lake env leanchecker --fresh}, and an AST-audited zero-float, zero-\texttt{ast.Div}
+Python verification oracle (\code{scripts/verify_ten_frontiers.py}) incorporating twelve
+adversarial negative controls and a live \texttt{sorry}-tamper check.
+
+\section{Frontier $F_1$: Kelley--Meka $U^{2r}$ Energy Excess and the All-$p$ $dM^2$ Behrend Lock}
+
+In \code{TenFrontiers/KelleyMekaU2rAndBehrendLockF01.lean}, we formalize the discrete
+Kelley--Meka higher-moment machinery over arbitrary odd cyclic groups $\Z/N\Z$ entirely in
+exact integer arithmetic, alongside a universal curvature barrier explaining why separable
+$\ell^p$-norm Behrend constructions cannot bypass the $\exp(-c\sqrt{\log N})$ barrier.
+
+\begin{theorem}[Unconditional Odd-$N$ $3$-AP-Free Energy Excess and Popular Translate]
+\label{thm:f01-energy}
+Let $N \in \N$ be odd and let $A \subseteq \Z/N\Z$ be $3$-AP-free with cardinality $M = |A|$
+and additive energy $E(A) = \sum_{s \in \Z/N\Z} (1_A * 1_A)(s)^2$. Then:
+\begin{enumerate}
+  \item Every even Kelley--Meka moment satisfies $\mathrm{KM}_{2m}(f) \ge 0$,
+        $(\mathrm{KM}_{2m}(f))^2 \le N \cdot \mathrm{KM}_{4m}(f)$
+        (\code{kmNorm2m_mono_doubling}), and $\mathrm{KM}_2(f) = E(f)$.
+  \item The balanced additive-energy excess satisfies
+        \[
+          (N M - M^3)^2 \;\le\; M \bigl(N^2 E(A) - N M^4\bigr)
+        \]
+        (\code{threeAPFree_odd_energy_excess}), and whenever $M > 0$ there exists a
+        popular sum translate $s \in \Z/N\Z$ witnessing an explicit density bump
+        (\code{threeAPFree_odd_popular_sum_exists}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All-$p \ge 2$ Separable-Convexity $dM^2$ Behrend Curvature Lock and Log-Loss Law]
+\label{thm:f01-behrend}
+For every integer $p \ge 2$ and all $d, M \in \N$:
+\begin{enumerate}
+  \item (\code{separable_convex_dM2_behrend_lock}) The total $\ell^p$-energy range
+        satisfies the exact cancellation identity
+        \[
+          d (2M)^p \;=\; (2^p d M^2)\, M^{p-2},
+        \]
+        while every coordinate satisfying $M \le x - h$ and $1 \le h \le x$ obeys the
+        discrete second-difference lower bound
+        \[
+          (x + h)^p + (x - h)^p - 2 x^p \;\ge\; p(p-1)\, M^{p-2}.
+        \]
+        Dividing the range by the per-coordinate curvature gap cancels $M^{p-2}$ identically
+        for every $p \ge 2$, locking the number of convex level shells at $\Theta_p(d M^2)$
+        and locking every separable-norm Behrend density at $\exp(-\Omega_p(\sqrt{\log N}))$.
+  \item (\code{kelley_meka_log_loss_accounting}) If a density-increment stage incurs
+        codimension loss $L^a$ and Bohr-radius loss $L^b$, the resulting effective
+        Kelley--Meka exponent obeys the exact rational identity $\theta_3 = 1/(a+b)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Frontiers $F_3$ and $F_4$: 4-AP $U^3$ Control, Green \#13, Regularization, and $\mathrm{UT}_4(\Z)$}
+
+In \code{TenFrontiers/GowersU3U4NilpotentAndRegF03F04.lean}, we formalize the exact integer
+higher-order Fourier and nilpotent algebra foundations needed for $k = 4$ and $k = 5$.
+
+\begin{theorem}[Pure-Integer $4$-AP Generalized von Neumann, Green \#13, and $\mathrm{UT}_4(\Z)$]
+\label{thm:f03-f04}
+The following are machine-checked unconditionally:
+\begin{enumerate}
+  \item \textbf{4-AP $U^3$ Control (\code{gvn_4ap_u3_control}):} For every $N$ with
+        $\gcd(N,6) = 1$ and all functions $f_0, f_1, f_2, f_3 : \Z/N\Z \to \Z$ bounded in
+        absolute value by $M$,
+        \[
+          \Lambda_4(f_0, f_1, f_2, f_3)^8 \;\le\; N^{12} M^{24}\, U^3(f_3).
+        \]
+  \item \textbf{Exact Green \#13 Quadric Skew (\code{green13_f5_quadric_4ap_skew}):}
+        On $\F_5^2$, the anisotropic quadric $A = \{(x,y) : x^2 + 2y^2 \in \{0,1\}\}$ has
+        exact cardinality $|A| = 7$ and exact $4$-AP count $T_4(A) = 7$ (zero nontrivial
+        $4$-APs), demonstrating $25^2 \cdot 7 = 4375 \neq 2401 = 7^4$.
+  \item \textbf{Tower-Free Quadratic Regularization and Cubic Cascade Separation:}
+        A quadratic variety of rank $R$ in dimension $d$ regularizes with codimension at most
+        $2dR$ (\code{quadratic_variety_2dR_no_tower}), while naive unconditioned cubic
+        regularization incurs $(C+1)^{d_3}(d_2+1) - 1$ versus $d_2 + d_3 R_3$ for conditioned
+        single-atom refinement (\code{cubic_cascade_vs_conditioned_separation}).
+  \item \textbf{Exact $3$-Step Nilpotency of $\mathrm{UT}_4(\Z)$:}
+        The unitriangular matrix group $\mathrm{UT}_4(\Z)$ satisfies all group axioms,
+        universal $3$-step nilpotency $\forall A,B,C,D,\; [[[A,B],C],D] = I$
+        (\code{UT4.ut4_three_step_nilpotent}), and strict class~$3$ via
+        $[[E_{12}, E_{23}], E_{34}] = E_{14} \neq I$ (\code{UT4.ut4_exact_class_three}).
+  \item \textbf{Killer-A Power-Root Collapse and Multiplicative Jump Growth:}
+        $K^T L_T \le L_0$ (\code{killerA_power_root_collapse}) and
+        $11^T a_0 \le 10^T a_T$ (\code{multiplicative_jump_growth}).
+\end{enumerate}
+\end{theorem}
+
+\section{Frontier $F_5$: Pure-Kernel Tier-7 Rankin Sweep ($k = 65..128$)}
+
+In \code{TenFrontiers/RatLog.lean} and \code{TenFrontiers/Tier7RankinSweepF05.lean}, we
+deploy an exact rational arithmetic structure \texttt{QRat} ($p/q$, $q > 0$) paired with
+proved geometric-tail $\operatorname{atanh}$ rational envelopes \texttt{log2Lo} and
+\texttt{log2Hi} (zero floating-point operations). Classic Rankin bounds~\cite{Rankin1961}
+for tier $n = \lceil \log_2 k \rceil$ satisfy $C_{\mathrm{Rankin}}(n) = n \cdot 2^{(n-1)/2}$
+for $n=7$: $C_{\mathrm{Rankin}}(7) = 56$, with $52{,}706{,}752 \cdot 32{,}768 = 56^7$.
+
+\begin{theorem}[Tier-7 All-$64$-Length Rankin Sweep, $k = 65..128$]
+\label{thm:f05-tier7}
+Using the kernel-certified stage densities
+$(\rho_1, \rho_2, \rho_4, \rho_8, \rho_{16}, \rho_{32}) =
+(\frac{10}{11}, \frac{26719}{45000}, \frac{1}{4}, \frac{1}{25}, \frac{163}{820125}, 2^{-32})$
+from Campaign~v65 (\code{Rankin60/MasterSweep60.lean}, CI~\#51201978785), every one of the
+$64$ Tier-$7$ progression lengths $k \in \{65, 66, \dots, 128\}$ strictly beats the classic
+Rankin constant $C_{\mathrm{Rankin}}(7) = 56$ (\code{tier7_all_64_lengths_beat_rankin_56}):
+\begin{itemize}
+  \item With unconditional conservative factor $\gamma = 1$:
+        \[
+          C_k \;<\; 29.603 \;<\; 56.000 \qquad (-47.14\%\text{ cut; exact } 29.602330)
+          \quad \forall k \in \{65,\dots,128\}.
+        \]
+  \item At the exact binary boundary $k = 128 = 2^7$ ($\gamma = 1/2$):
+        \[
+          C_{128} \;<\; 26.812 \;<\; 50.720 \;<\; 56.000 \qquad (-52.12\%\text{ cut; exact } 26.811531).
+        \]
+\end{itemize}
+Combined with Campaign~v65's $62$ certified lengths ($k = 3..64$), this extends the
+machine-certified Rankin-beating horizon to $62 + 64 = 126$ consecutive lengths
+$k = 3,\dots,128$ (\code{total_certified_rankin_lengths_126}).
+\end{theorem}
+
+\section{Frontier $F_7$: Exact $c_2(\Z/7\Z) = 22$, $r_3(\F_5^2) = 6$, $r_5(\F_5^2) = 16$, and 16 Paley Primes $269..433$}
+
+Three modules (\code{PaleyCoreF07.lean}, \code{PaleyPrimes269to353F07.lean},
+\code{PaleyPrimes373to433F07.lean}, and \code{CornersZ7AndAffineF5F07.lean}) deliver
+universal pure-kernel exact extremals across $2\mathrm{D}$ corners, finite affine planes,
+and Paley--S\'ark\"ozy graphs.
+
+\subsection{Exact $2\mathrm{D}$ Corners $c_2(\Z/7\Z) = 22$}
+A subset $A \subseteq (\Z/7\Z)^2$ is corner-free if it contains no triple
+$(x,y), (x+d,y), (x,y+d)$ with $1 \le d < 7$. Any corner-free $A$ with $|A| \ge 23$ must
+have a maximum row cardinality $M_0 \in \{4,5,6\}$ (since $M_0 \le 3 \implies |A| \le 21$,
+while $M_0 = 7$ forbids every point in the remaining six rows, forcing $|A| = 7$). Applying
+the corner-preserving affine group $(x,y) \mapsto (ax + r_x, ay + b_y) \pmod 7$ collapses all
+$128$ possible $7$-bit row masks of weight $4,5,6$ onto four canonical row-$0$ masks
+$\{15, 23, 31, 63\}$. A proved-sound fixed-order row-by-row branch-and-bound verifier
+(\texttt{hasSum23Z7}, $1{,}300$ total search nodes) then rules out $|A| \ge 23$.
+
+\begin{theorem}[Exact $2\mathrm{D}$ Corners on $(\Z/7\Z)^2$, \code{exact_c2_z7_eq_22}]
+\label{thm:c2z7}
+There exists an explicit $22$-point corner-free subset \texttt{witC2Z7} of $(\Z/7\Z)^2$, and
+every corner-free subset $A \subseteq (\Z/7\Z)^2$ satisfies $|A| \le 22$. Thus
+$c_2(\Z/7\Z) = 22$.
+\end{theorem}
+
+\subsection{Exact Affine-Plane Extremals $r_3(\F_5^2) = 6$ and $r_5(\F_5^2) = 16$}
+Since every $3$-element subset of $\F_5$ forms a $3$-AP modulo~$5$, a subset of $\F_5^2$ is
+$3$-AP-free if and only if it is an affine cap (no $3$ collinear points). We formalize the
+full affine group $\mathrm{AGL}(2,5)$ action (\code{aglPullback_preserves}) and prove:
+
+\begin{theorem}[Exact $r_3(\F_5^2) = 6$ and Jamison--Brouwer--Schrijver $r_5(\F_5^2) = 16$]
+\label{thm:f5sq}
+\mbox{}
+\begin{enumerate}
+  \item (\code{exact_r3_f5sq_eq_6}) The $6$-point anisotropic conic
+        $x^2 + 2y^2 \equiv 1 \pmod 5$ is $3$-AP-free in $\F_5^2$, and $\mathrm{AGL}(2,5)$
+        $2$-point transitivity pinning $(0,0),(1,0)$ followed by a $311$-node proved-sound
+        structural B\&B (\texttt{hasR3F5}) certifies $|A| \le 6$ for every $3$-AP-free
+        $A \subseteq \F_5^2$.
+  \item (\code{exact_r5_f5sq_eq_16}) The $16$-point grid $\{1,2,3,4\}^2 \subseteq \F_5^2$
+        contains no full $5$-point affine line of $\AG(2,5)$, and $\mathrm{AGL}(2,5)$
+        $3$-point non-collinear pinning $(0,0),(0,1),(1,0)$ on the complement blocking set
+        $B = \F_5^2 \setminus A$ followed by a $1{,}190$-node proved-sound MRV B\&B
+        (\texttt{hasBlockF5}) certifies $|A| \le 16$ (equivalently $|B| \ge 9$, matching
+        Jamison--Brouwer--Schrijver~\cite{Jamison1977,BrouwerSchrijver1978}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{16 Consecutive Paley--S\'ark\"ozy Exact Closures ($269 \le p \le 433$)}
+For primes $p \equiv 1 \pmod 4$, a square-difference-free subset $A \subseteq \Z/p\Z$ is an
+independent set in the Paley graph $P_p$. To scale pure-kernel verification past $p = 400$
+without big-integer allocation overhead, we introduce two zero-Mathlib kernel accelerations
+in \code{PaleyCoreF07.lean}:
+(a)~a depth-$9$ balanced binary lookup tree \texttt{BoolTree} reducing QR membership queries
+to $9$ word-sized comparisons, and
+(b)~a universal greedy-independent-set peeling clique checker (\texttt{peelIndep} and
+\texttt{hasCliquePeel}) proved sound for \emph{all} graphs and \emph{all} clique sizes $k$
+via \code{peelIndep_drops_at_most_one}. Combined with affine QR-transitivity
+(\code{sqDiffFree_length_le_of_no_clique_peel}), this certifies all $16$ consecutive
+Paley primes $269 \le p \le 433$ in $15{,}954$ total branch-and-bound nodes
+(Table~\ref{tab:paley16}).
+
+\begin{table}[ht]
+\centering
+\caption{All $16$ consecutive Paley--S\'ark\"ozy exact closures ($269 \le p \le 433$,
+$p \equiv 1 \pmod 4$) universally certified in zero-Mathlib Lean~4.36.0.}
+\label{tab:paley16}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrl@{\hspace{1.0em}}rrrl@{}}
+\toprule
+$p$ & $\alpha$ & $g$ & Witness $W \subseteq \Z/p\Z$ &
+$p$ & $\alpha$ & $g$ & Witness $W \subseteq \Z/p\Z$ \\
+\midrule
+269 & 8  & 2 & $\{0,2,19,114,147,242,259,261\}$ &
+353 & 9  & 3 & $\{0,3,106,211,224,238,248,301,325\}$ \\
+277 & 8  & 2 & $\{0,2,168,170,176,221,226,271\}$ &
+373 & 8  & 2 & $\{0,2,182,214,216,341,349,355\}$ \\
+281 & 7  & 3 & $\{0,3,107,189,237,240,278\}$ &
+389 & 9  & 2 & $\{0,2,14,138,191,242,273,299,381\}$ \\
+293 & 8  & 2 & $\{0,2,182,185,187,261,288,290\}$ &
+397 & 9  & 2 & $\{0,2,8,161,222,235,296,347,392\}$ \\
+313 & 8  & 5 & $\{0,5,123,138,212,258,272,303\}$ &
+401 & 9  & 3 & $\{0,3,62,271,330,333,336,367,398\}$ \\
+317 & 9  & 2 & $\{0,2,88,109,129,231,243,272,299\}$ &
+409 & 9  & 7 & $\{0,7,104,188,226,261,305,383,402\}$ \\
+337 & 9  & 5 & $\{0,5,218,223,240,269,280,291,320\}$ &
+421 & 9  & 2 & $\{0,2,164,221,262,332,350,364,382\}$ \\
+349 & 9  & 2 & $\{0,2,103,165,175,237,277,311,321\}$ &
+433 & 11 & 5 & $\{0,5,15,62,92,178,255,341,371,418,428\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Frontier $F_8$: Complete Cyclic Goutam--Pal ILP Classification and $k=4$ Refutation}
+
+In \code{TenFrontiers/CyclicAndK4PalILPAndConvexF08.lean}, we resolve the cyclic integer
+linear programming relaxation of $3$-AP-free sets (motivated by Goutam--Pal) and refute
+naive binary optimality at $k=4$.
+
+\begin{theorem}[Cyclic $3$-AP ILP Classification and $k=4$ Non-Binary Refutation]
+\label{thm:f08-ilp}
+\mbox{}
+\begin{enumerate}
+  \item (\code{cyclic_goutam_pal_complete_classification} and
+        \code{cyclic_goutam_pal_five_exceptions_exact})
+        Consider the cyclic $3$-AP ILP $\max \sum_{i \in \Z/n\Z} x_i$ subject to
+        $x_i \in \N$ and $x_a + x_{a+d} + x_{a+2d} \le 2$ for all pairwise distinct
+        $(a, a+d, a+2d) \pmod n$. For every $n \ge 3$, every optimal solution is strictly
+        binary ($x_i \in \{0,1\}$) \textbf{if and only if}
+        \[
+          n \notin \{3, 4, 5, 6, 10\}.
+        \]
+        At the sporadic exception $n = 10$, the non-binary vector
+        $(2,0,0,0,0,2,0,0,0,0)$ achieves optimal sum $4 = r_3(\Z/10\Z)$.
+  \item (\code{k4_ilp_refutes_naive_binary_optimality}) For interval $4$-APs
+        ($x_a + x_{a+d} + x_{a+2d} + x_{a+3d} \le 3$), non-binary solutions
+        $[3,0,0,0,0,3,0,0,0,0,3]$ ($n=11$) and $[2,1,0,0,0,2,1,0,0,0,2,1]$ ($n=12$)
+        achieve objective value $9$, strictly exceeding the exact binary maxima
+        $r_4(11) = r_4(12) = 8$.
+  \item (\code{universal_sos8_5x5_psd}, \code{cyclic_sa1_all_k_bound})
+        We further certify a universal $5 \times 5$ degree-$8$ sum-of-squares PSD matrix
+        and the level-$1$ Sherali--Adams cyclic bound $k |A| \le (k-1) p$.
+\end{enumerate}
+\end{theorem}
+
+\section{Frontier $F_9$: Zero-Mathlib All-Order Naslund Partition Rank and Order-$4$ Separation}
+
+In \code{TenFrontiers/PartitionRankAndOrder4F09.lean}, we build self-contained prime-field
+$\F_p$ linear algebra and constructive Gaussian elimination (\code{exists_ker_vec_large_support})
+from scratch to prove Naslund's partition-rank theorem~\cite{Naslund2020} for \emph{all}
+tensor orders $k \ge 2$, including balanced $2$-vs-$2$ bipartitions at $k = 4$.
+
+\begin{theorem}[All-Order Partition Rank Diagonal Theorem and Unbounded Order-$4$ Separation]
+\label{thm:f09-prank}
+Let $p$ be any prime and let $\F_p = \mathrm{Fin}\, p$.
+\begin{enumerate}
+  \item (\code{naslund_all_order_partition_rank_diagonal}) For every order $k \ge 2$,
+        every $n \in \N$, and every duplicate-free $A \subseteq \mathrm{Fin}\, n$, if a
+        $k$-tensor $T : (\mathrm{Fin}\, n)^k \to \F_p$ is diagonal on $A$
+        ($T(a,\dots,a) \neq 0$ for $a \in A$ and $T(x) = 0$ for off-diagonal $x \in A^k$),
+        then $|A| \le \prank_k(T)$.
+  \item (\code{order4_unbounded_srank_vs_prank_separation}) For every $m \in \N$, the
+        order-$4$ tensor $T_m(x,y,z,w) = \delta_{x,y}\,\delta_{z,w}$ over $\F_p$ satisfies
+        \[
+          \prank_4(T_m) = 1 \qquad\text{while}\qquad \srank_4(T_m) \ge m.
+        \]
+  \item (\code{rank1_trilinear_zero_fraction_all_p}) For all $p \ge 2$ and $d \ge 1$,
+        $(p^d - p^{d-1})^3 + (3p^2 - 3p + 1)(p^{d-1})^3 = (p^d)^3$.
+\end{enumerate}
+\end{theorem}
+
+\section{Frontier $F_{10}$: Dihedral Doubling, All-Prime Heisenberg Sections, and All 19 Non-Abelian Groups $\le 24$}
+
+In \code{TenFrontiers/NonAbelianGroupsAndHeisF10.lean}, we study both non-abelian $3$-AP
+notions: progression-free sets $r_3^{\mathrm{prog}}(G)$ (forbidding pairwise distinct
+$(a, ad, ad^2)$) and equation-free sets $r_3^{\mathrm{eq}}(G)$ (forbidding pairwise distinct
+$x,y,z$ with $xz = y^2$).
+
+\begin{theorem}[Dihedral Doubling and All-Odd-Prime Heisenberg Anisotropic Section]
+\label{thm:f10-univ}
+\mbox{}
+\begin{enumerate}
+  \item (\code{FinAbGroup.dih_prog3APFree_iff}, \code{FinAbGroup.dih_exact_double_card})
+        For every finite abelian group $A$, a subset $S \subseteq \Dih(A)$ is
+        $3$-AP-progression-free if and only if both its rotation slice $S_0$ and its
+        reflection slice $S_1$ are $3$-AP-free in $A$. Consequently,
+        $r_3^{\mathrm{prog}}(\Dih(A)) = 2\,r_3(A)$ unconditionally.
+  \item (\code{heis_all_odd_prime_anisotropic_section}) For every odd prime $p$ and
+        any $w \in \F_p$ with $-w$ a quadratic non-residue modulo~$p$, let
+        $v = (p+1)/2 \in \F_p$. Then the $p^2$-element anisotropic section
+        \[
+          S_p \;=\; \bigl\{\bigl(a,\, b,\, a^2 + vab + wb^2 \bmod p\bigr) : a,b \in \F_p\bigr\}
+          \;\subseteq\; \Heis(\F_p)
+        \]
+        is strictly $3$-AP-progression-free, proving $r_3^{\mathrm{prog}}(\Heis(\F_p)) \ge p^2$.
+  \item (\code{heis_f5_tight_25_to_30}) Decomposing $\Heis(\F_5)$ into $5$ cosets of
+        the abelian plane $H = \{(0,y,z)\} \cong \F_5^2$ and applying
+        Theorem~\ref{thm:f5sq} ($r_3(\F_5^2) = 6$) yields the tight sandwich
+        \[
+          25 \;\le\; r_3^{\mathrm{prog}}\bigl(\Heis(\F_5)\bigr) \;\le\; 30,
+        \]
+        improving Campaign~v65's upper bound ($\le 50$) by $40\%$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch of Theorem~\ref{thm:f10-univ}(2)]
+Along any progression $g_0 = (a,b,c)$, $g_1 = g_0 d$, $g_2 = g_1 d$ with step
+$d = (\delta_a, \delta_b, \delta_c) \neq 0$, the central coordinate obeys
+$c_0 - 2c_1 + c_2 \equiv \delta_a \delta_b \pmod p$. On $S_p$, the quadratic second
+difference gives $2\delta_a^2 + 2v\,\delta_a\delta_b + 2w\,\delta_b^2 \equiv
+2(\delta_a^2 + w\delta_b^2) + \delta_a\delta_b \pmod p$, forcing
+$2(\delta_a^2 + w\delta_b^2) \equiv 0 \pmod p$ and hence $\delta_a = \delta_b = 0$, which
+in turn forces $\delta_c = 0$, a contradiction.
+\end{proof}
+
+We further verify in-kernel group axioms and exact $(r_3^{\mathrm{prog}}(G), r_3^{\mathrm{eq}}(G))$
+for all $19$ non-abelian groups of order $12 \le |G| \le 24$ (Table~\ref{tab:groups19}),
+revealing strict phase separation $r_3^{\mathrm{eq}}(G) > r_3^{\mathrm{prog}}(G)$ on $12$
+of $19$ groups (up to a $+4$ gap on $Q_{16}, D_8 \times C_2, Q_8 \times C_2, D_{20}$) and
+exact $1/3$ density on $F_{21}$, the smallest odd-order non-abelian group.
+
+\begin{table}[ht]
+\centering
+\caption{Complete kernel-certified exact $(r_3^{\mathrm{prog}}(G), r_3^{\mathrm{eq}}(G))$ atlas
+for all $19$ non-abelian groups of order $12 \le |G| \le 24$ (\code{NonAbelianGroupsAndHeisF10.lean}).}
+\label{tab:groups19}
+\small
+\begin{tabular}{@{}lrrrr@{\hspace{2.2em}}lrrrr@{}}
+\toprule
+Group $G$ & $|G|$ & $r_3^{\mathrm{prog}}$ & $r_3^{\mathrm{eq}}$ & Gap &
+Group $G$ & $|G|$ & $r_3^{\mathrm{prog}}$ & $r_3^{\mathrm{eq}}$ & Gap \\
+\midrule
+$D_{12}$         & 12 & 8  & 8  & $0$  & $D_{18}$           & 18 & 8  & 10 & $+2$ \\
+$\mathrm{Dic}_{12}$ & 12 & 4  & 6  & $+2$ & $S_3 \times C_3$   & 18 & 8  & 8  & $0$  \\
+$D_{14}$         & 14 & 6  & 8  & $+2$ & $\Dih(C_3^2)$      & 18 & 8  & 10 & $+2$ \\
+$D_{16}$         & 16 & 8  & 10 & $+2$ & $D_{20}$           & 20 & 8  & 12 & $+4$ \\
+$Q_{16}$         & 16 & 6  & 10 & $+4$ & $\mathrm{Dic}_{20}$ & 20 & 8  & 10 & $+2$ \\
+$\mathrm{QD}_{16}$ & 16 & 6  & 6  & $0$  & $F_{20}$           & 20 & 6  & 8  & $+2$ \\
+$M_{16}$         & 16 & 8  & 8  & $0$  & $F_{21}$ (odd!)    & 21 & 7  & 7  & $0$  \\
+$C_4 \rtimes C_4$ & 16 & 8  & 8  & $0$  & $S_4$              & 24 & 10 & 10 & $0$  \\
+$D_8 \times C_2$ & 16 & 8  & 12 & $+4$ & $\mathrm{SL}_2(\F_3)$ & 24 & 8  & 10 & $+2$ \\
+$Q_8 \times C_2$ & 16 & 8  & 12 & $+4$ &                    &    &    &    &      \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Frontiers $F_{11}$ and $F_{12}$: Saturation, Erd\H{o}s \#160, Maker--Breaker, and Odd-Cycle Shannon Capacity}
+
+In \code{TenFrontiers/SaturationErdos160AndShannonF11F12.lean}, we close four distinct
+extremal combinatorics and zero-error information theory frontiers.
+
+\begin{theorem}[$3$-AP Saturation, Erd\H{o}s \#160, and Maker--Breaker Dual Thresholds ($F_{11}$)]
+\label{thm:f11}
+\mbox{}
+\begin{enumerate}
+  \item \textbf{Saturation} (\code{sat3_quadratic_lower_bound}, \code{exact_saturation_s3_13_to_28}):
+        Every $3$-AP-saturated subset $S \subseteq [0,N)$ of size $k$ obeys $2N \le 3k^2 - k$.
+        Consequently $s_3(13) = s_3(14) = s_3(15) = s_3(16) = 4$ (with certified witnesses),
+        exhaustive size-$4$ exclusion gives exact $s_3(17) = 5$, and explicit witnesses certify
+        $s_3(18..26) \le 6$ and $s_3(27..28) \le 7$. Moreover, on $[0, 2m+1)$, the center $m$
+        has $3$-AP degree $m + 2\lfloor m/2 \rfloor$ versus boundary degree $m$
+        (\code{center_vs_boundary_3ap_degree_contrast}).
+  \item \textbf{Erd\H{o}s Problem \#160} (\code{erdos160_h45_le_6_and_h60_le_7}):
+        Explicit pure-kernel colorings verify $h(45) \le 6$ and $h(60) \le 7$ (every $4$-AP
+        receives $\ge 3$ distinct colors), extending Campaign~v65's certified horizon ($N = 35$).
+  \item \textbf{Exact Maker--Breaker Dual Thresholds} (\code{exact_maker_breaker_3ap_dual_thresholds}):
+        Pure-kernel stream-verified winning game trees prove that in the $3$-AP Maker--Breaker
+        game on $[0,N)$:
+        \begin{itemize}
+          \item Maker-First: Breaker wins on $N = 4$, Maker wins on $N = 5$ $\implies M_{\mathrm{MF}}(3) = 5$.
+          \item Breaker-First: Breaker wins on $N = 9$ ($519$-move tree), Maker wins on
+                $N = 10$ ($1{,}754$-move tree) $\implies M_{\mathrm{BF}}(3) = 10$.
+        \end{itemize}
+        This certifies an exact $2:1$ first-mover amplification $M_{\mathrm{BF}}(3) = 2\,M_{\mathrm{MF}}(3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unconditional $C_{16j+1}$ $D=4$ Shannon Family and Seven New $D=8$ Records ($F_{12}$)]
+\label{thm:f12-shannon}
+\mbox{}
+\begin{enumerate}
+  \item (\code{shannon_c16j1_d4_infinite_family}) For every integer $j \ge 1$, the
+        $4$-th strong power $C_{16j+1}^{\boxtimes 4}$ admits an explicit cyclic quotient
+        independent set (modulus $M = j(16j+1)$, weights $c = [1, 4j]$) of exact size
+        $j (16j+1)^3$, strictly beating the $D=2$ Hales--Shannon cyclic bound
+        $((16j+1)(16j)/4)^2 = 16j^2(16j+1)^2$ for every $j \ge 1$.
+  \item Using a proved-sound $15\times$ negation-symmetry acceleration
+        (\code{wide_neg_symm}, \code{packing_d8_of_sym}) reducing the $D=8$
+        cyclic-quotient verification to $1 \le d \le \lfloor (4M-1)/n \rfloor$, we certify
+        seven new $D = 8$ odd-cycle Shannon capacity lower bounds (Table~\ref{tab:shannon7}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Seven new pure-kernel certified $D = 8$ odd-cycle Shannon capacity lower bounds
+(\code{SaturationErdos160AndShannonF11F12.lean}).}
+\label{tab:shannon7}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Cycle $C_n$ & Modulus $M$ & Weights $(c_0,c_1,c_2,c_3)$ & Sym.\ Limit & $\alpha(C_n^{\boxtimes 8}) \ge M n^4$ & Certified $\Theta(C_n) \ge$ \\
+\midrule
+$C_{21}$ & $682$   & $(1, 5, 26, 130)$   & $130$  & $132{,}636{,}042$         & $10.359354480853$ \\
+$C_{25}$ & $1387$  & $(1, 6, 37, 224)$   & $221$  & $541{,}796{,}875$         & $12.351780404279$ \\
+$C_{41}$ & $10455$ & $(1, 10, 102, 1023)$ & $1020$ & $29{,}543{,}331{,}255$    & $20.361390496068$ \\
+$C_{45}$ & $15221$ & $(1, 11, 123, 1359)$ & $1353$ & $62{,}415{,}613{,}125$    & $22.356903648065$ \\
+$C_{53}$ & $29627$ & $(1, 13, 172, 2236)$ & $2236$ & $233{,}771{,}280{,}587$   & $26.369317810312$ \\
+$C_{57}$ & $39700$ & $(1, 14, 199, 2790)$ & $2786$ & $419{,}073{,}239{,}700$   & $28.365225544432$ \\
+$C_{61}$ & $52155$ & $(1, 15, 228, 3428)$ & $3420$ & $722{,}129{,}837{,}355$   & $30.361757779454$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Lean 4.36.0 Verification Architecture and Transparency}
+
+The repository \code{0thernes/erdos-142-ten-frontiers-sweep} enforces five independent
+integrity layers:
+\begin{enumerate}
+  \item \textbf{Zero-Mathlib Lean~4.36.0 Kernel:} All twelve modules in \code{TenFrontiers/}
+        plus \code{Challenge.lean}, \code{Solution.lean}, and \code{VerifyAxioms.lean}
+        compile under \texttt{autoImplicit = false} and \texttt{warningAsError = true} with
+        zero \texttt{sorry}, zero \texttt{admit}, zero \code{native_decide}, and zero
+        custom axioms.
+  \item \textbf{Verbatim Axiom Audit:} \code{VerifyAxioms.lean} prints the axiom footprint
+        of every crown theorem; every single crown depends strictly on a subset of
+        \texttt{[propext, Classical.choice, Quot.sound]} (stored verbatim in
+        \code{audit_artifacts/verify_axioms_output.txt}).
+  \item \textbf{Independent Kernel Replay:} Both \texttt{lake env leanchecker --fresh TenFrontiers}
+        and \texttt{lake env leanchecker --fresh Solution} exit with code~$0$.
+  \item \textbf{AST-Audited Zero-Float Oracle:} \code{scripts/verify_ten_frontiers.py}
+        parses its own AST to forbid \texttt{ast.Div} and \texttt{float}, scans all Lean
+        sources for forbidden shortcuts, independently verifies all ten frontiers in exact
+        integer/rational arithmetic, passes twelve message-tagged adversarial negative
+        controls, and confirms live \texttt{sorryAx} rejection on a synthetic tampered file.
+  \item \textbf{Reproducible Archival Provenance:} GitHub Actions Ubuntu CI verifies all
+        layers on every commit; release artifacts are sealed via \texttt{CHECKSUMS.sha256},
+        RFC~3161 DigiCert timestamping, and Software Heritage archival.
+\end{enumerate}
+
+\begin{remark}[AI-Assistance Disclosure]
+AI systems were utilized during computational search, Lean~4 proof engineering, and
+manuscript drafting under the direction and verification of the author. Every mathematical
+claim stated in this paper is backed by kernel-checked Lean~4.36.0 proofs and independent
+exact-arithmetic verification; neither public indexing nor CI execution constitutes external
+peer review.
+\end{remark}
+
+\begin{thebibliography}{10}
+
+\bibitem{Behrend1946}
+F.~A.~Behrend, \emph{On sets of integers which contain no three terms in arithmetical
+progression}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{32} (1946), 331--332.
+
+\bibitem{BloomErdosProblems}
+T.~F.~Bloom, \emph{Erd\H{o}s Problems: Problem \#142},
+\url{https://www.erdosproblems.com/142}, accessed December 2026.
+
+\bibitem{BloomSisask2023}
+T.~F.~Bloom and O.~Sisask, \emph{An improvement to the Kelley--Meka bounds on three-term
+arithmetic progressions}, arXiv:2309.02353 (2023).
+
+\bibitem{BrouwerSchrijver1978}
+A.~E.~Brouwer and A.~Schrijver, \emph{The blocking number of an affine space},
+J.\ Combin.\ Theory Ser.\ A \textbf{24} (1978), 251--253.
+
+\bibitem{ErdosTuran1936}
+P.~Erd\H{o}s and P.~Tur\'an, \emph{On some sequences of integers},
+J.\ London Math.\ Soc.\ \textbf{11} (1936), 261--264.
+
+\bibitem{Jamison1977}
+R.~E.~Jamison, \emph{Covering finite fields with cosets of subspaces},
+J.\ Combin.\ Theory Ser.\ A \textbf{22} (1977), 253--266.
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for $3$-progressions},
+Proc.\ 64th IEEE FOCS (2023), 933--973.
+
+\bibitem{LengSahSawhney2024}
+J.~Leng, A.~Sah, and M.~Sawhney, \emph{Improved bounds for Szemer\'edi's theorem},
+arXiv:2402.17995 (2024).
+
+\bibitem{Naslund2020}
+E.~Naslund, \emph{The partition rank of a tensor and $k$-right corners in $\F_q^n$},
+J.\ Combin.\ Theory Ser.\ A \textbf{174} (2020), 105190.
+
+\bibitem{Rankin1961}
+R.~A.~Rankin, \emph{Sets of integers containing not more than a given number of terms in
+arithmetical progression}, Proc.\ Roy.\ Soc.\ Edinburgh Sect.\ A \textbf{65} (1961),
+332--344.
+
+\end{thebibliography}
+
+\end{document}
